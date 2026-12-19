@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BME-BOY 67 | 解剖學拼字遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --shell: #FFDF6D;          /* Cream yellow console shell */
+      --shell-dark: #E5B93A;     /* Shell 3D shadow */
+      --bezel: #6B4F3B;          /* Dark brown screen bezel */
+      --screen-bg: #FFFDF4;      /* Off-white screen background */
+      --panel-bg: #FFF6D6;       /* Light cream panel */
+      --text: #4A3525;           /* Dark brown main text */
+      --muted: #8D725B;          /* Muted brown secondary text */
+      --accent: #3A9D74;         /* Mint green accent */
+      --gold: #E5A91A;           /* Gold highlight */
+      --hp-green: #52C48A;       /* HP bar green */
+      --hp-yellow: #F5C63B;      /* Warning yellow */
+      --hp-red: #B8522A;         /* Caramel red-brown for damage/delete */
+      --border: #C9AE82;         /* Light brown border */
+      --dark-brown: #4A3525;     /* Pixel outline color */
+      --pixel-font: "Press Start 2P", "DotGothic16", "Consolas", monospace;
+      --zh-font: "DotGothic16", "Microsoft JhengHei", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      /* Semi-transparent cream overlay over custom background image */
+      background-image:
+        linear-gradient(rgba(253, 247, 231, 0.55), rgba(253, 247, 231, 0.55)),
+        url("不只有奶蛙.png");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      color: var(--text);
+      font-family: var(--zh-font);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 120px 16px 48px;
+    }
+
+    /* Handheld console shell */
+    .console-shell {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      background: var(--shell);
+      border: 4px solid var(--dark-brown);
+      box-shadow:
+        inset 4px 4px 0 rgba(255, 255, 255, 0.65),
+        inset -6px -6px 0 var(--shell-dark),
+        10px 10px 0 rgba(74, 53, 37, 0.35);
+      padding: 18px 18px 24px;
+      border-radius: 12px 12px 36px 12px;
+    }
+
+    /* Top lying character image */
+    .top-lying-img {
+      position: absolute;
+      bottom: calc(100% - 100px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      max-width: 85%;
+      height: auto;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Left and right crawling frog columns (3 frogs per side) */
+    .frog-column {
+      position: absolute;
+      top: 24px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .frog-column-left { left: -98px; }
+    .frog-column-right { right: -98px; }
+
+    .crawl-frog {
+      width: 105px;
+      height: auto;
+    }
+
+    /* Rotate frogs to crawl upwards along the console walls */
+    .frog-column-left .crawl-frog {
+      transform: rotate(-90deg);
+    }
+
+    .frog-column-right .crawl-frog {
+      transform: rotate(90deg) scaleX(-1);
+    }
+
+    @media (max-width: 1080px) {
+      .frog-column { display: none; }
+    }
+
+    .console-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 6px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .led {
+      width: 12px;
+      height: 12px;
+      background: #52C48A;
+      border: 2px solid var(--dark-brown);
+      box-shadow: 0 0 8px #52C48A;
+      display: inline-block;
+    }
+
+    .brand-text {
+      font-family: var(--pixel-font);
+      font-size: 0.9rem;
+      color: var(--dark-brown);
+      text-shadow: 2px 2px 0 #FFFDF4;
+      letter-spacing: 1px;
+    }
+
+    .sfx-toggle {
+      font-family: var(--pixel-font);
+      font-size: 0.65rem;
+      background: #FFFDF4;
+      color: var(--accent);
+      border: 3px solid var(--dark-brown);
+      padding: 6px 10px;
+      cursor: pointer;
+      box-shadow: inset -2px -2px 0 #E8D5B5;
+    }
+
+    .sfx-toggle.muted { color: var(--muted); }
+
+    /* Screen bezel and inner screen */
+    .screen-bezel {
+      background: var(--bezel);
+      border: 4px solid var(--dark-brown);
+      padding: 14px;
+      box-shadow: inset 4px 4px 0 #523B2B;
+    }
+
+    .screen {
+      background: var(--screen-bg);
+      border: 4px solid var(--dark-brown);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle retro CRT scanlines */
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(74, 53, 37, 0.03) 0px,
+        rgba(74, 53, 37, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 2px); }
+      40% { transform: translate(6px, -2px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+    .shake {
+      animation: shake 0.35s steps(2, end);
+      box-shadow: inset 0 0 0 4px var(--hp-red);
+    }
+
+    .flash-good {
+      box-shadow: inset 0 0 0 4px var(--hp-green);
+    }
+
+    /* Banner */
+    .game-banner {
+      text-align: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 3px dashed var(--border);
+    }
+
+    .game-banner h1 {
+      font-family: var(--zh-font);
+      font-size: 1.7rem;
+      color: var(--dark-brown);
+      text-shadow: 2px 2px 0 #FFDF6D;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .game-banner p {
+      font-family: var(--pixel-font);
+      font-size: 0.62rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Navigation tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      font-family: var(--zh-font);
+      font-size: 1rem;
+      font-weight: bold;
+      background: #FFFDF4;
+      color: var(--muted);
+      border: 3px solid var(--dark-brown);
+      padding: 10px 6px;
+      cursor: pointer;
+      box-shadow: inset -3px -3px 0 #EEDBB8, 3px 3px 0 var(--dark-brown);
+    }
+
+    .tab-btn:hover:not(:disabled) { color: var(--dark-brown); background: #FFF6D6; }
+
+    .tab-btn.active {
+      background: #78D5B0;
+      color: var(--dark-brown);
+      box-shadow: inset 3px 3px 0 #A8ECCF, inset -3px -3px 0 #4FB890, 3px 3px 0 var(--dark-brown);
+    }
+
+    .tab-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Pixel buttons */
+    .px-btn {
+      font-family: var(--zh-font);
+      font-size: 0.95rem;
+      font-weight: bold;
+      padding: 10px 16px;
+      border: 3px solid var(--dark-brown);
+      cursor: pointer;
+      color: var(--dark-brown);
+      background: #FFFDF4;
+      box-shadow: inset 3px 3px 0 rgba(255,255,255,0.7), inset -3px -3px 0 #E5D2B0, 3px 3px 0 var(--dark-brown);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .px-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: inset 2px 2px 0 rgba(74,53,37,0.2), 1px 1px 0 var(--dark-brown);
+    }
+
+    .px-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .px-btn.primary { background: #78D5B0; color: var(--dark-brown); }
+    .px-btn.gold { background: #FFDF6D; color: var(--dark-brown); }
+    .px-btn.green { background: #52C48A; color: #FFFFFF; }
+    .px-btn.red { background: var(--hp-red); color: #FFFFFF; }
+    .px-btn.sm { padding: 4px 8px; font-size: 0.8rem; }
+
+    /* Text inputs */
+    input[type="text"] {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--dark-brown);
+      border: 3px solid var(--border);
+      padding: 11px 12px;
+      font-family: var(--zh-font);
+      font-size: 1.05rem;
+      outline: none;
+      box-shadow: inset 3px 3px 0 #F2E6D0;
+    }
+
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    /* Setup panel */
+    .setup-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--dark-brown);
+      padding: 20px;
+      text-align: center;
+      box-shadow: inset 3px 3px 0 rgba(255,255,255,0.7);
+    }
+
+    .setup-title {
+      font-size: 1.25rem;
+      color: var(--dark-brown);
+      margin-bottom: 8px;
+      text-shadow: 2px 2px 0 #FFDF6D;
+    }
+
+    .setup-sub {
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-size: 0.95rem;
+    }
+
+    .option-group { margin-bottom: 18px; }
+
+    .option-label {
+      font-family: var(--pixel-font);
+      font-size: 0.65rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .option-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      font-family: var(--zh-font);
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      background: #FFFDF4;
+      color: var(--muted);
+      border: 3px solid var(--dark-brown);
+      cursor: pointer;
+    }
+
+    .opt-btn.selected {
+      background: #FFDF6D;
+      color: var(--dark-brown);
+      font-weight: bold;
+      box-shadow: 3px 3px 0 var(--dark-brown);
+    }
+
+    /* Best scores per difficulty */
+    .best-scores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .best-scores-grid { grid-template-columns: 1fr; }
+    }
+
+    .best-card {
+      background: #FFFFFF;
+      border: 3px solid var(--dark-brown);
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: inset 2px 2px 0 #FFF6D6;
+    }
+
+    .best-card-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+
+    .best-card-value {
+      font-family: var(--pixel-font);
+      font-size: 0.95rem;
+      color: #C78A00;
+    }
+
+    /* History records section */
+    .history-box {
+      margin-top: 18px;
+      background: var(--panel-bg);
+      border: 3px solid var(--dark-brown);
+      padding: 16px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-header h3 {
+      font-size: 1.05rem;
+      color: var(--dark-brown);
+    }
+
+    /* Battle HUD */
+    .hud-box {
+      background: #FFFFFF;
+      border: 3px solid var(--dark-brown);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--pixel-font);
+      font-size: 0.68rem;
+    }
+
+    .stage-tag { color: var(--accent); }
+    .score-tag { color: #C78A00; }
+    .combo-tag { color: var(--hp-red); }
+
+    .bars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .bars-grid { grid-template-columns: 1fr; }
+    }
+
+    .bar-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--pixel-font);
+      font-size: 0.62rem;
+      color: var(--dark-brown);
+    }
+
+    .hearts {
+      letter-spacing: 3px;
+      font-size: 0.95rem;
+      color: var(--hp-red);
+      text-shadow: 1px 1px 0 #FFF6D6;
+    }
+
+    .hearts .lost { color: #DFD2BD; }
+
+    .pixel-bar {
+      width: 100%;
+      height: 18px;
+      background: #F4EAD5;
+      border: 3px solid var(--dark-brown);
+      padding: 2px;
+      box-shadow: inset 2px 2px 0 #DFCFAF;
+    }
+
+    .pixel-bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.2s linear, background-color 0.2s;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.3) 0px,
+        rgba(255,255,255,0.3) 8px,
+        transparent 8px,
+        transparent 12px
+      );
+    }
+
+    .hp-fill { background-color: var(--hp-green); }
+    .time-fill { background-color: #78D5B0; }
+
+    @keyframes blinkRed {
+      0%, 100% { background-color: var(--hp-red); }
+      50% { background-color: #E08A5E; }
+    }
+    .time-danger { animation: blinkRed 0.45s steps(2, end) infinite; }
+
+    /* Question card */
+    .quest-card {
+      background: var(--panel-bg);
+      border: 3px solid var(--dark-brown);
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .region-tag {
+      display: inline-block;
+      font-family: var(--pixel-font);
+      font-size: 0.6rem;
+      color: var(--dark-brown);
+      background: #FFDF6D;
+      border: 2px solid var(--dark-brown);
+      padding: 4px 10px;
+      margin-bottom: 8px;
+    }
+
+    .region-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--dark-brown);
+      text-shadow: 1px 1px 0 #FFFFFF;
+      margin-bottom: 10px;
+    }
+
+    /* Hint image frame */
+    .quest-img-frame {
+      margin: 10px auto 14px;
+      display: inline-block;
+      background: #FFFFFF;
+      border: 4px solid var(--dark-brown);
+      box-shadow: inset 0 0 0 2px #78D5B0, 4px 4px 0 rgba(74, 53, 37, 0.25);
+      padding: 6px;
+      max-width: 100%;
+    }
+
+    .quest-img-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      background: #FFFFFF;
+    }
+
+    .tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 12px 0;
+      min-height: 48px;
+    }
+
+    .tile {
+      width: 40px;
+      height: 44px;
+      background: #FFDF6D;
+      border: 3px solid var(--dark-brown);
+      box-shadow: inset 3px 3px 0 #FFF3B0, inset -3px -3px 0 #E0B22B, 3px 3px 0 var(--dark-brown);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--pixel-font);
+      font-size: 1rem;
+      color: var(--dark-brown);
+      text-transform: uppercase;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tile:hover { background: #78D5B0; color: var(--dark-brown); }
+    .tile:active { transform: translate(2px, 2px); }
+
+    .tile.space {
+      width: 16px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .hint-box {
+      min-height: 22px;
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 3px solid var(--dark-brown);
+      font-weight: bold;
+      display: none;
+    }
+
+    .feedback.good {
+      display: block;
+      background: #E8F8F0;
+      color: #257A54;
+      border-color: var(--hp-green);
+    }
+
+    .feedback.bad {
+      display: block;
+      background: #FDF0E6;
+      color: var(--hp-red);
+      border-color: var(--hp-red);
+    }
+
+    /* Result panel */
+    .result-banner {
+      text-align: center;
+      background: var(--panel-bg);
+      border: 3px solid var(--dark-brown);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .result-title {
+      font-family: var(--pixel-font);
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0 #FFFFFF;
+    }
+
+    .result-title.clear { color: var(--accent); }
+    .result-title.over { color: var(--hp-red); }
+
+    .result-score {
+      font-family: var(--pixel-font);
+      font-size: 1.35rem;
+      color: #C78A00;
+      margin: 10px 0 6px;
+    }
+
+    .result-ratio {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Tables and thumbnails */
+    .table-wrap {
+      overflow-x: auto;
+      border: 3px solid var(--dark-brown);
+      background: #FFFFFF;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      color: var(--dark-brown);
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 2px solid #EFE4CE;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #FFF6D6;
+      color: var(--dark-brown);
+      font-weight: bold;
+    }
+
+    .thumb-img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: #FFFFFF;
+      display: block;
+    }
+
+    /* Add word and image upload forms */
+    .form-box {
+      background: var(--panel-bg);
+      border: 3px solid var(--dark-brown);
+      padding: 18px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      color: var(--dark-brown);
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-box {
+      margin-top: 10px;
+      display: inline-block;
+      border: 3px solid var(--dark-brown);
+      background: #FFFFFF;
+      padding: 6px;
+    }
+
+    .preview-box img {
+      max-width: 220px;
+      max-height: 150px;
+      object-fit: contain;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-tag {
+      font-family: var(--zh-font);
+      font-size: 0.85rem;
+      background: #FFFFFF;
+      color: var(--muted);
+      border: 2px solid var(--border);
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .quick-tag:hover {
+      border-color: var(--accent);
+      color: var(--dark-brown);
+      background: #E8F8F0;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar input { flex: 1; min-width: 180px; }
+
+    .status-msg {
+      min-height: 22px;
+      margin-top: 8px;
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+
+    .console-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding: 0 8px;
+      color: var(--dark-brown);
+      font-family: var(--pixel-font);
+      font-size: 0.55rem;
+    }
+
+    .speaker-dots {
+      letter-spacing: 4px;
+      color: var(--bezel);
+      font-size: 0.9rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="console-shell">
+    <!-- Top lying character image -->
+    <img src="HEIF Image (1).png" alt="Top Character" class="top-lying-img" />
+
+    <!-- Left side crawling frogs (3) -->
+    <div class="frog-column frog-column-left">
+      <img src="奶蛙向右爬行.gif" alt="Left Frog 1" class="crawl-frog" />
+      <img src="奶蛙向右爬行.gif" alt="Left Frog 2" class="crawl-frog" />
+      <img src="奶蛙向右爬行.gif" alt="Left Frog 3" class="crawl-frog" />
+    </div>
+
+    <!-- Right side crawling frogs (3) -->
+    <div class="frog-column frog-column-right">
+      <img src="奶蛙向右爬行.gif" alt="Right Frog 1" class="crawl-frog" />
+      <img src="奶蛙向右爬行.gif" alt="Right Frog 2" class="crawl-frog" />
+      <img src="奶蛙向右爬行.gif" alt="Right Frog 3" class="crawl-frog" />
+    </div>
+
+    <!-- Console top bar -->
+    <div class="console-top">
+      <div class="brand-mark">
+        <span class="led"></span>
+        <span class="brand-text">BME-BOY 67</span>
+      </div>
+      <button id="btn-sfx" class="sfx-toggle">SFX: ON</button>
+    </div>
+
+    <!-- Console screen -->
+    <div class="screen-bezel">
+      <div id="game-screen" class="screen">
+        <div class="game-banner">
+          <h1>解剖學拼字遊戲</h1>
+          <p>ANATOMY QUEST // 67th EDITION</p>
+        </div>
+
+        <!-- Main navigation tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="quiz">▶ 遊戲設定</button>
+          <button class="tab-btn" id="tab-add" data-tab="add">＋ 新增單字</button>
+          <button class="tab-btn" id="tab-bank" data-tab="bank">▤ 題庫 / CSV</button>
+        </div>
+
+        <!-- Tab 1: Game Setup, Active Quiz & Results -->
+        <section id="panel-quiz" class="panel active">
+          <!-- Setup screen -->
+          <div id="quiz-setup">
+            <div class="setup-box">
+              <div class="setup-title">READY PLAYER ONE</div>
+              <p class="setup-sub">目前題庫收錄 <strong id="setup-total" style="color:var(--accent)">0</strong> 個解剖學名詞</p>
+
+              <div class="option-group">
+                <span class="option-label">SELECT STAGES</span>
+                <div class="option-row" id="count-options">
+                  <button class="opt-btn selected" data-count="5">5 關</button>
+                  <button class="opt-btn" data-count="10">10 關</button>
+                  <button class="opt-btn" data-count="all">全部挑戰</button>
+                </div>
+              </div>
+
+              <div class="option-group">
+                <span class="option-label">DIFFICULTY / TIMER</span>
+                <div class="option-row" id="diff-options">
+                  <button class="opt-btn" data-time="30" data-hearts="5" data-mult="1.0" data-label="簡單">簡單 30s / 5♥ (1.0x)</button>
+                  <button class="opt-btn selected" data-time="20" data-hearts="3" data-mult="1.2" data-label="普通">普通 20s / 3♥ (1.2x)</button>
+                  <button class="opt-btn" data-time="10" data-hearts="1" data-mult="1.5" data-label="困難">困難 10s / 1♥ (1.5x)</button>
+                </div>
+              </div>
+
+              <button id="btn-start-quiz" class="px-btn gold" style="font-size:1.1rem; padding:12px 28px;">
+                ★ START GAME
+              </button>
+            </div>
+
+            <!-- Best scores per difficulty & historical records -->
+            <div class="history-box">
+              <div class="history-header">
+                <h3>歷史最佳成績</h3>
+                <button id="btn-clear-history" class="px-btn red sm">清除紀錄</button>
+              </div>
+              <div class="best-scores-grid">
+                <div class="best-card">
+                  <div class="best-card-label">簡單 (30s / 5♥)</div>
+                  <div class="best-card-value" id="best-easy">0</div>
+                </div>
+                <div class="best-card">
+                  <div class="best-card-label">普通 (20s / 3♥)</div>
+                  <div class="best-card-value" id="best-normal">0</div>
+                </div>
+                <div class="best-card">
+                  <div class="best-card-label">困難 (10s / 1♥)</div>
+                  <div class="best-card-value" id="best-hard">0</div>
+                </div>
+              </div>
+
+              <div class="history-header" style="margin-top:6px;">
+                <h3>歷史答題紀錄</h3>
+              </div>
+              <div class="table-wrap" style="margin-top:0;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>時間</th>
+                      <th>難度</th>
+                      <th>分數</th>
+                      <th>正確率</th>
+                      <th>狀態</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active quiz screen -->
+          <div id="quiz-play" class="hidden">
+            <div class="hud-box">
+              <div class="hud-top">
+                <span class="stage-tag">STAGE <span id="q-index">1</span>/<span id="q-total">5</span></span>
+                <span class="score-tag">SCORE <span id="q-score">0</span></span>
+                <span class="combo-tag">COMBO x<span id="q-streak">0</span></span>
+              </div>
+
+              <div class="bars-grid">
+                <div class="bar-block">
+                  <div class="bar-header">
+                    <span>HP <span id="hp-text">100%</span></span>
+                    <span id="hearts-display" class="hearts">♥♥♥</span>
+                  </div>
+                  <div class="pixel-bar">
+                    <div id="hp-fill" class="pixel-bar-fill hp-fill"></div>
+                  </div>
+                </div>
+
+                <div class="bar-block">
+                  <div class="bar-header">
+                    <span>DIFFICULTY / TIMER</span>
+                    <span id="time-text">20.0s</span>
+                  </div>
+                  <div class="pixel-bar">
+                    <div id="time-fill" class="pixel-bar-fill time-fill"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="quest-card">
+              <div class="region-tag">TARGET REGION</div>
+              <div id="q-region" class="region-value">lower limb</div>
+
+              <!-- Image hint frame (revealed only on 2nd hint) -->
+              <div id="q-img-wrap" class="quest-img-frame hidden">
+                <img id="q-img" src="" alt="Anatomy Hint Image" />
+              </div>
+
+              <div style="font-size:0.82rem; color:var(--muted);">點擊字母方塊或直接輸入英文拼字（不分大小寫）</div>
+              <div id="q-tiles" class="tiles"></div>
+              <div id="q-hint" class="hint-box"></div>
+            </div>
+
+            <div class="input-row">
+              <input type="text" id="q-input" placeholder="輸入解剖學英文名詞..." autocomplete="off" />
+              <button id="btn-submit" class="px-btn green">送出</button>
+            </div>
+
+            <div class="action-row">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="btn-reshuffle" class="px-btn">洗牌字母</button>
+                <button id="btn-hint" class="px-btn primary">首尾提示 (0/2)</button>
+                <button id="btn-clear-input" class="px-btn">清除輸入</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button id="btn-skip" class="px-btn">跳過(-1♥)</button>
+                <button id="btn-quit" class="px-btn red">撤退</button>
+              </div>
+            </div>
+
+            <div id="q-feedback" class="feedback"></div>
+          </div>
+
+          <!-- Result screen -->
+          <div id="quiz-result" class="hidden">
+            <div class="result-banner">
+              <div id="res-title" class="result-title clear">STAGE CLEAR!</div>
+              <div class="result-score">SCORE: <span id="res-score">0</span></div>
+              <div class="result-ratio">
+                理論最高分：<strong id="res-max-score">0</strong> 分（得分率 <strong id="res-score-pct">0%</strong>）
+              </div>
+              <p style="margin-bottom:10px;">
+                答對 <strong id="res-correct" style="color:var(--hp-green)">0</strong> ｜
+                失誤 <strong id="res-wrong" style="color:var(--hp-red)">0</strong> ｜
+                跳過 <strong id="res-skip" style="color:var(--muted)">0</strong> ｜
+                正確率 <strong id="res-acc" style="color:var(--accent)">0%</strong>
+              </p>
+              <p id="res-comment" style="color:var(--dark-brown); font-weight:bold; font-size:1.05rem; margin-bottom:16px;"></p>
+              <button id="btn-play-again" class="px-btn gold">↻ CONTINUE（返回遊戲設定）</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>正確名詞 (Term)</th>
+                    <th>人體位置 (Region)</th>
+                    <th>你的作答</th>
+                    <th>判定</th>
+                  </tr>
+                </thead>
+                <tbody id="res-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Add Word & Image Upload -->
+        <section id="panel-add" class="panel">
+          <div class="form-box">
+            <h2 style="color:var(--dark-brown); margin-bottom:14px;">＋ 新增解剖學單字與圖片</h2>
+            <div class="form-group">
+              <label for="add-term">英文解剖學名詞 (Term)</label>
+              <input type="text" id="add-term" placeholder="例如：Femur、Myocardium、Brachial plexus" />
+            </div>
+            <div class="form-group">
+              <label for="add-region">人體位置 / 分區 (Region)</label>
+              <input type="text" id="add-region" placeholder="例如：lower limb、thoracic cavity" />
+              <div class="quick-tags">
+                <button type="button" class="quick-tag">lower limb</button>
+                <button type="button" class="quick-tag">upper limb</button>
+                <button type="button" class="quick-tag">axial skeleton</button>
+                <button type="button" class="quick-tag">thoracic cavity</button>
+                <button type="button" class="quick-tag">cranial cavity</button>
+                <button type="button" class="quick-tag">abdominal cavity</button>
+                <button type="button" class="quick-tag">pectoral girdle</button>
+                <button type="button" class="quick-tag">pelvic girdle</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>解剖圖片提示（選填，系統會自動壓縮儲存）</label>
+              <div class="upload-row">
+                <button type="button" id="btn-choose-add-img" class="px-btn primary">選擇圖片檔案</button>
+                <button type="button" id="btn-clear-add-img" class="px-btn red hidden">移除圖片</button>
+                <span id="add-img-name" style="color:var(--muted); font-size:0.88rem;">尚未選擇圖片</span>
+                <input type="file" id="add-image-input" accept="image/*" class="hidden" />
+              </div>
+              <div id="add-img-preview-wrap" class="preview-box hidden">
+                <img id="add-img-preview" src="" alt="Preview" />
+              </div>
+            </div>
+
+            <button id="btn-add-word" class="px-btn green">儲存至題庫</button>
+            <div id="add-status" class="status-msg"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Word Bank & CSV Import/Export -->
+        <section id="panel-bank" class="panel">
+          <div class="form-box">
+            <h2 style="color:var(--dark-brown); margin-bottom:12px;">▤ 題庫清單（共 <span id="bank-count">0</span> 筆）</h2>
+            <div class="toolbar">
+              <input type="text" id="bank-search" placeholder="搜尋名詞或分區..." />
+              <button id="btn-export-csv" class="px-btn green">匯出 CSV</button>
+              <button id="btn-import-csv" class="px-btn primary">匯入 CSV</button>
+              <button id="btn-reset-bank" class="px-btn red">還原預設</button>
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden" />
+              <!-- Hidden file input shared by table rows for image upload -->
+              <input type="file" id="row-image-input" accept="image/*" class="hidden" />
+            </div>
+            <div id="bank-status" class="status-msg"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>圖片</th>
+                    <th>英文名詞 (Term)</th>
+                    <th>人體位置 (Region)</th>
+                    <th style="width:155px;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="bank-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Console footer -->
+    <div class="console-footer">
+      <span>START / SELECT</span>
+      <span class="speaker-dots">:::::</span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "anatomy_spelling_bank_v1";
+    const HISTORY_KEY = "anatomy_spelling_history_v1";
+    const BEST_SCORES_KEY = "anatomy_spelling_best_scores_v1";
+
+    const DEFAULT_BANK = [
+      { term: "Femur", region: "lower limb", image: "" },
+      { term: "Tibia", region: "lower limb", image: "" },
+      { term: "Patella", region: "lower limb", image: "" },
+      { term: "Humerus", region: "upper limb", image: "" },
+      { term: "Radius", region: "upper limb", image: "" },
+      { term: "Clavicle", region: "pectoral girdle", image: "" },
+      { term: "Scapula", region: "pectoral girdle", image: "" },
+      { term: "Sternum", region: "axial skeleton", image: "" },
+      { term: "Vertebra", region: "axial skeleton", image: "" },
+      { term: "Mandible", region: "axial skeleton", image: "" },
+      { term: "Myocardium", region: "thoracic cavity", image: "" },
+      { term: "Diaphragm", region: "thoracic cavity", image: "" },
+      { term: "Trachea", region: "thoracic cavity", image: "" },
+      { term: "Cerebellum", region: "cranial cavity", image: "" },
+      { term: "Hypothalamus", region: "cranial cavity", image: "" },
+      { term: "Pancreas", region: "abdominal cavity", image: "" },
+      { term: "Duodenum", region: "abdominal cavity", image: "" },
+      { term: "Pelvis", region: "pelvic girdle", image: "" }
+    ];
+
+    let bank = loadBank();
+    let historyList = loadHistory();
+    let bestScores = loadBestScores();
+
+    let selectedCount = "5";
+    let timePerQuestion = 20;
+    let maxHearts = 3;
+    let difficultyMultiplier = 1.2;
+    let selectedDiffLabel = "普通";
+    let sfxEnabled = true;
+
+    let quizPool = [];
+    let currentIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let hearts = maxHearts;
+    let stats = { correct: 0, wrong: 0, skip: 0 };
+    let records = [];
+    let locked = false;
+    let isPlaying = false;
+    let hintLevel = 0; // 0: none, 1: first/last letter, 2: image hint
+
+    let timerInterval = null;
+    let timeLeft = 20;
+
+    let pendingAddImage = "";
+    let editingRowIdx = -1;
+
+    // ==================== 8-bit Web Audio SFX Engine ====================
+    let audioCtx = null;
+    function playTone(freq, duration, type = "square", volume = 0.08, delay = 0) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(660, 0.05, "square", 0.05),
+      correct: () => {
+        playTone(523.25, 0.09, "square", 0.07, 0);
+        playTone(659.25, 0.09, "square", 0.07, 0.08);
+        playTone(783.99, 0.16, "square", 0.07, 0.16);
+      },
+      damage: () => {
+        playTone(190, 0.14, "sawtooth", 0.09, 0);
+        playTone(120, 0.22, "sawtooth", 0.09, 0.12);
+      },
+      clear: () => {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.14, "square", 0.07, i * 0.1));
+      },
+      gameover: () => {
+        [392, 349, 311, 261].forEach((f, i) => playTone(f, 0.2, "sawtooth", 0.07, i * 0.16));
+      }
+    };
+
+    document.getElementById("btn-sfx").addEventListener("click", function () {
+      sfxEnabled = !sfxEnabled;
+      this.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
+      this.classList.toggle("muted", !sfxEnabled);
+      if (sfxEnabled) sfx.click();
+    });
+
+    // ==================== Image Compression (Canvas to Base64) ====================
+    function compressImageFile(file, maxSize = 400, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w >= h) {
+                h = Math.round((h * maxSize) / w);
+                w = maxSize;
+              } else {
+                w = Math.round((w * maxSize) / h);
+                h = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== LocalStorage Persistence ====================
+    function loadBank() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_BANK.map(item => ({ ...item }));
+    }
+
+    function saveBank() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bank));
+      } catch (e) {
+        alert("瀏覽器儲存空間已滿！請刪除部分圖片後再試。");
+        return false;
+      }
+      updateCounts();
+      renderBankTable();
+      return true;
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function loadBestScores() {
+      try {
+        const raw = localStorage.getItem(BEST_SCORES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              "簡單": Number(parsed["簡單"]) || 0,
+              "普通": Number(parsed["普通"]) || 0,
+              "困難": Number(parsed["困難"]) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { "簡單": 0, "普通": 0, "困難": 0 };
+    }
+
+    function updateBestScore(diffLabel, roundScore) {
+      if (roundScore > (bestScores[diffLabel] || 0)) {
+        bestScores[diffLabel] = roundScore;
+        localStorage.setItem(BEST_SCORES_KEY, JSON.stringify(bestScores));
+        renderBestScores();
+      }
+    }
+
+    function renderBestScores() {
+      document.getElementById("best-easy").textContent = bestScores["簡單"] || 0;
+      document.getElementById("best-normal").textContent = bestScores["普通"] || 0;
+      document.getElementById("best-hard").textContent = bestScores["困難"] || 0;
+    }
+
+    function saveHistoryRecord(record) {
+      historyList.unshift(record);
+      if (historyList.length > 20) historyList = historyList.slice(0, 20);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList));
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById("history-table");
+      if (historyList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無歷史答題紀錄</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = historyList.map(h => `
+        <tr>
+          <td>${escapeHtml(h.date)}</td>
+          <td>${escapeHtml(h.difficulty)}</td>
+          <td><strong>${h.score}</strong></td>
+          <td>${h.acc}%</td>
+          <td style="color:${h.status === 'CLEAR' ? 'var(--accent)' : 'var(--hp-red)'}; font-weight:bold;">${h.status}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("btn-clear-history").addEventListener("click", () => {
+      if (historyList.length === 0 && bestScores["簡單"] === 0 && bestScores["普通"] === 0 && bestScores["困難"] === 0) return;
+      if (confirm("確定要清除所有歷史答題紀錄與最佳成績嗎？")) {
+        sfx.click();
+        historyList = [];
+        bestScores = { "簡單": 0, "普通": 0, "困難": 0 };
+        localStorage.removeItem(HISTORY_KEY);
+        localStorage.removeItem(BEST_SCORES_KEY);
+        renderHistoryTable();
+        renderBestScores();
+      }
+    });
+
+    function updateCounts() {
+      document.getElementById("setup-total").textContent = bank.length;
+      document.getElementById("bank-count").textContent = bank.length;
+    }
+
+    // ==================== Helper Functions ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function scrambleWord(word) {
+      if (word.length <= 1) return word;
+      const chars = word.split("");
+      let scrambled = word;
+      let tries = 0;
+      while (scrambled.toLowerCase() === word.toLowerCase() && tries < 12) {
+        scrambled = shuffleArray(chars).join("");
+        tries++;
+      }
+      return scrambled;
+    }
+
+    // Calculate theoretical maximum score for a round (0 hints, full speed ratio, full combo)
+    function calcTheoreticalMaxScore(totalQuestions, diffMult) {
+      let maxTotal = 0;
+      for (let i = 0; i < totalQuestions; i++) {
+        const raw = (100 + 50 + i * 5) * diffMult;
+        maxTotal += Math.round(raw);
+      }
+      return maxTotal;
+    }
+
+    function renderTiles(str) {
+      const container = document.getElementById("q-tiles");
+      container.innerHTML = "";
+      for (const ch of str) {
+        const div = document.createElement("div");
+        if (ch === " ") {
+          div.className = "tile space";
+        } else {
+          div.className = "tile";
+          div.textContent = ch;
+          div.title = "點擊填入字母";
+          div.addEventListener("click", () => {
+            if (locked) return;
+            sfx.click();
+            const input = document.getElementById("q-input");
+            input.value += ch.toLowerCase();
+            input.focus();
+          });
+        }
+        container.appendChild(div);
+      }
+    }
+
+    function triggerScreenEffect(cls) {
+      const screen = document.getElementById("game-screen");
+      screen.classList.remove("shake", "flash-good");
+      void screen.offsetWidth;
+      screen.classList.add(cls);
+      setTimeout(() => screen.classList.remove(cls), 400);
+    }
+
+    // Lock or unlock Add/Bank tabs during active gameplay
+    function setTabsLocked(state) {
+      isPlaying = state;
+      document.getElementById("tab-add").disabled = state;
+      document.getElementById("tab-bank").disabled = state;
+    }
+
+    // ==================== Tab Navigation ====================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (isPlaying && btn.dataset.tab !== "quiz") return;
+        sfx.click();
+        stopTimer();
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "bank") renderBankTable();
+      });
+    });
+
+    // ==================== Setup Options ====================
+    document.querySelectorAll("#count-options .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        document.querySelectorAll("#count-options .opt-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedCount = btn.dataset.count;
+      });
+    });
+
+    document.querySelectorAll("#diff-options .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfx.click();
+        document.querySelectorAll("#diff-options .opt-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        timePerQuestion = Number(btn.dataset.time);
+        maxHearts = Number(btn.dataset.hearts);
+        difficultyMultiplier = Number(btn.dataset.mult);
+        selectedDiffLabel = btn.dataset.label;
+      });
+    });
+
+    // ==================== HUD & Timer ====================
+    function updateHealthHUD() {
+      const pct = Math.max(0, Math.round((hearts / maxHearts) * 100));
+      document.getElementById("hp-text").textContent = pct + "%";
+
+      const fill = document.getElementById("hp-fill");
+      fill.style.width = pct + "%";
+      if (pct > 66) fill.style.backgroundColor = "var(--hp-green)";
+      else if (pct > 33) fill.style.backgroundColor = "var(--hp-yellow)";
+      else fill.style.backgroundColor = "var(--hp-red)";
+
+      let heartsHtml = "";
+      for (let i = 0; i < maxHearts; i++) {
+        heartsHtml += i < hearts ? "♥" : '<span class="lost">♥</span>';
+      }
+      document.getElementById("hearts-display").innerHTML = heartsHtml;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = timePerQuestion;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timeLeft = Math.max(0, +(timeLeft - 0.1).toFixed(1));
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (timeLeft / timePerQuestion) * 100);
+      const fill = document.getElementById("time-fill");
+      fill.style.width = pct + "%";
+      document.getElementById("time-text").textContent = timeLeft.toFixed(1) + "s";
+
+      fill.classList.remove("time-danger");
+      if (pct <= 25) {
+        fill.classList.add("time-danger");
+      } else if (pct <= 50) {
+        fill.style.backgroundColor = "var(--hp-yellow)";
+      } else {
+        fill.style.backgroundColor = "#78D5B0";
+      }
+    }
+
+    // ==================== Core Quiz Logic ====================
+    document.getElementById("btn-start-quiz").addEventListener("click", startQuiz);
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      sfx.click();
+      document.getElementById("quiz-result").classList.add("hidden");
+      document.getElementById("quiz-setup").classList.remove("hidden");
+    });
+
+    function startQuiz() {
+      if (bank.length === 0) {
+        alert("目前題庫為空，請先新增單字！");
+        return;
+      }
+      sfx.click();
+      setTabsLocked(true);
+
+      const shuffled = shuffleArray(bank);
+      const count = selectedCount === "all" ? shuffled.length : Math.min(Number(selectedCount), shuffled.length);
+      quizPool = shuffled.slice(0, count);
+      currentIdx = 0;
+      score = 0;
+      streak = 0;
+      hearts = maxHearts;
+      stats = { correct: 0, wrong: 0, skip: 0 };
+      records = [];
+
+      document.getElementById("quiz-setup").classList.add("hidden");
+      document.getElementById("quiz-result").classList.add("hidden");
+      document.getElementById("quiz-play").classList.remove("hidden");
+      updateHealthHUD();
+      showQuestion();
+    }
+
+    function showQuestion() {
+      locked = false;
+      hintLevel = 0;
+      const item = quizPool[currentIdx];
+
+      document.getElementById("q-index").textContent = currentIdx + 1;
+      document.getElementById("q-total").textContent = quizPool.length;
+      document.getElementById("q-score").textContent = score;
+      document.getElementById("q-streak").textContent = streak;
+      document.getElementById("q-region").textContent = item.region;
+      document.getElementById("q-hint").textContent = "";
+
+      // Reset hint button and hide image until 2nd hint is requested
+      const hintBtn = document.getElementById("btn-hint");
+      hintBtn.disabled = false;
+      hintBtn.textContent = "首尾提示 (0/2)";
+      document.getElementById("q-img-wrap").classList.add("hidden");
+      document.getElementById("q-img").src = "";
+
+      const fb = document.getElementById("q-feedback");
+      fb.className = "feedback";
+      fb.textContent = "";
+
+      renderTiles(scrambleWord(item.term));
+      const input = document.getElementById("q-input");
+      input.value = "";
+      input.focus();
+
+      startTimer();
+    }
+
+    function takeDamage(reasonText, userAnsText, isSkip = false) {
+      hearts = Math.max(0, hearts - 1);
+      streak = 0;
+      if (isSkip) stats.skip += 1;
+      else stats.wrong += 1;
+
+      updateHealthHUD();
+      sfx.damage();
+      triggerScreenEffect("shake");
+
+      const item = quizPool[currentIdx];
+      const fb = document.getElementById("q-feedback");
+      fb.className = "feedback bad";
+      fb.textContent = `${reasonText}！正確答案為：${item.term}（HP -1♥）`;
+
+      records.push({
+        term: item.term,
+        region: item.region,
+        userAns: userAnsText,
+        status: isSkip ? "— 跳過" : "✘ 失誤"
+      });
+
+      document.getElementById("q-streak").textContent = streak;
+
+      setTimeout(() => {
+        if (hearts <= 0) finishQuiz(true);
+        else nextQuestion();
+      }, 1150);
+    }
+
+    function handleTimeout() {
+      if (locked) return;
+      locked = true;
+      takeDamage("⏰ 時間到", "(超時)", false);
+    }
+
+    function submitAnswer() {
+      if (locked) return;
+      const input = document.getElementById("q-input");
+      const userAns = input.value.trim();
+      if (!userAns) return;
+
+      locked = true;
+      stopTimer();
+      const item = quizPool[currentIdx];
+      const isCorrect = userAns.toLowerCase() === item.term.toLowerCase();
+
+      if (isCorrect) {
+        // Speed bonus based on remaining time ratio (up to +50) + combo bonus, scaled by difficulty multiplier
+        const speedBonus = Math.round((timeLeft / timePerQuestion) * 50);
+        const comboBonus = streak * 5;
+        const rawScore = (100 + speedBonus + comboBonus) * difficultyMultiplier;
+        // Apply score penalty based on hints used (0: 100%, 1: 70%, 2: 40%)
+        const hintMultiplier = hintLevel === 0 ? 1 : (hintLevel === 1 ? 0.7 : 0.4);
+        const gained = Math.round(rawScore * hintMultiplier);
+
+        score += gained;
+        streak += 1;
+        stats.correct += 1;
+
+        sfx.correct();
+        triggerScreenEffect("flash-good");
+
+        const hintNote = hintLevel > 0 ? `（使用 ${hintLevel} 次提示，得分 ×${Math.round(hintMultiplier * 100)}%）` : "";
+        const fb = document.getElementById("q-feedback");
+        fb.className = "feedback good";
+        fb.textContent = `★ 答對「${item.term}」！+${gained} 分${hintNote}`;
+
+        records.push({
+          term: item.term,
+          region: item.region,
+          userAns,
+          status: "✔ 正確"
+        });
+
+        document.getElementById("q-score").textContent = score;
+        document.getElementById("q-streak").textContent = streak;
+
+        setTimeout(nextQuestion, 1050);
+      } else {
+        takeDamage("✘ 答錯了", userAns, false);
+      }
+    }
+
+    function skipQuestion() {
+      if (locked) return;
+      locked = true;
+      stopTimer();
+      takeDamage("已跳過關卡", "(跳過)", true);
+    }
+
+    function nextQuestion() {
+      currentIdx++;
+      if (currentIdx >= quizPool.length) finishQuiz(false);
+      else showQuestion();
+    }
+
+    function finishQuiz(isGameOver) {
+      stopTimer();
+      setTabsLocked(false);
+      document.getElementById("quiz-play").classList.add("hidden");
+      document.getElementById("quiz-result").classList.remove("hidden");
+
+      const titleEl = document.getElementById("res-title");
+      if (isGameOver) {
+        titleEl.textContent = "GAME OVER";
+        titleEl.className = "result-title over";
+        sfx.gameover();
+      } else {
+        titleEl.textContent = "STAGE CLEAR!";
+        titleEl.className = "result-title clear";
+        sfx.clear();
+      }
+
+      const totalAnswered = stats.correct + stats.wrong + stats.skip;
+      const acc = totalAnswered > 0 ? ((stats.correct / totalAnswered) * 100).toFixed(1) : "0.0";
+
+      // Evaluate score percentage against theoretical maximum score of the round
+      const theoreticalMax = calcTheoreticalMaxScore(quizPool.length, difficultyMultiplier);
+      const scorePct = theoreticalMax > 0 ? Math.min(100, (score / theoreticalMax) * 100) : 0;
+
+      document.getElementById("res-score").textContent = score;
+      document.getElementById("res-max-score").textContent = theoreticalMax;
+      document.getElementById("res-score-pct").textContent = scorePct.toFixed(1) + "%";
+      document.getElementById("res-correct").textContent = stats.correct;
+      document.getElementById("res-wrong").textContent = stats.wrong;
+      document.getElementById("res-skip").textContent = stats.skip;
+      document.getElementById("res-acc").textContent = acc + "%";
+
+      // Assign feedback comment based on theoretical max score percentage tiers
+      let comment = "";
+      if (scorePct >= 80) {
+        comment = "電哭了😭😭😭 解剖學大師，蛋包飯頭五體投地";
+      } else if (scorePct >= 60) {
+        comment = "唉喔不錯喔🫪";
+      } else if (scorePct >= 40) {
+        comment = "其實還行😮";
+      } else if (scorePct >= 20) {
+        comment = "建議再多看一點書啦😢";
+      } else {
+        comment = "笑死，簡直拉完了，你是怎麼考進來的？包一包算了🥱";
+      }
+      document.getElementById("res-comment").textContent = comment;
+
+      // Save round result to history and update difficulty best score
+      if (totalAnswered > 0) {
+        updateBestScore(selectedDiffLabel, score);
+        const now = new Date();
+        const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        saveHistoryRecord({
+          date: dateStr,
+          difficulty: `${selectedDiffLabel} (${timePerQuestion}s)`,
+          score,
+          acc,
+          status: isGameOver ? "GAME OVER" : "CLEAR"
+        });
+      }
+
+      const tbody = document.getElementById("res-table");
+      tbody.innerHTML = records.map(r => `
+        <tr>
+          <td><strong>${escapeHtml(r.term)}</strong></td>
+          <td>${escapeHtml(r.region)}</td>
+          <td>${escapeHtml(r.userAns)}</td>
+          <td>${r.status}</td>
+        </tr>
+      `).join("");
+    }
+
+    // ==================== Quiz Action Buttons ====================
+    document.getElementById("btn-submit").addEventListener("click", submitAnswer);
+    document.getElementById("q-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitAnswer();
+    });
+
+    document.getElementById("btn-reshuffle").addEventListener("click", () => {
+      if (locked) return;
+      sfx.click();
+      renderTiles(scrambleWord(quizPool[currentIdx].term));
+    });
+
+    // Two-stage hint button: 1st = first/last letter, 2nd = image hint
+    document.getElementById("btn-hint").addEventListener("click", function () {
+      if (locked || hintLevel >= 2) return;
+      sfx.click();
+      const item = quizPool[currentIdx];
+
+      if (hintLevel === 0) {
+        hintLevel = 1;
+        const w = item.term;
+        const hint = w.length <= 2 ? w : `${w[0]} ${"_ ".repeat(w.length - 2)}${w[w.length - 1]}（共 ${w.length} 字元）`;
+        document.getElementById("q-hint").textContent = `★ 提示 1（首尾字母，得分×70%）：${hint}`;
+        this.textContent = "圖片提示 (1/2)";
+      } else if (hintLevel === 1) {
+        hintLevel = 2;
+        if (item.image) {
+          document.getElementById("q-img").src = item.image;
+          document.getElementById("q-img-wrap").classList.remove("hidden");
+          document.getElementById("q-hint").textContent += " ｜ ★ 提示 2：已顯示圖片提示（得分×40%）";
+        } else {
+          document.getElementById("q-hint").textContent += " ｜ ★ 提示 2：此題尚未上傳圖片（得分×40%）";
+        }
+        this.textContent = "提示已用完 (2/2)";
+        this.disabled = true;
+      }
+    });
+
+    document.getElementById("btn-clear-input").addEventListener("click", () => {
+      if (locked) return;
+      sfx.click();
+      const input = document.getElementById("q-input");
+      input.value = "";
+      input.focus();
+    });
+
+    document.getElementById("btn-skip").addEventListener("click", skipQuestion);
+    document.getElementById("btn-quit").addEventListener("click", () => {
+      sfx.click();
+      finishQuiz(false);
+    });
+
+    // ==================== Add Word & Image Upload ====================
+    document.querySelectorAll(".quick-tag").forEach(tag => {
+      tag.addEventListener("click", () => {
+        sfx.click();
+        document.getElementById("add-region").value = tag.textContent;
+      });
+    });
+
+    document.getElementById("btn-choose-add-img").addEventListener("click", () => {
+      sfx.click();
+      document.getElementById("add-image-input").click();
+    });
+
+    document.getElementById("add-image-input").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        pendingAddImage = await compressImageFile(file);
+        document.getElementById("add-img-preview").src = pendingAddImage;
+        document.getElementById("add-img-preview-wrap").classList.remove("hidden");
+        document.getElementById("btn-clear-add-img").classList.remove("hidden");
+        document.getElementById("add-img-name").textContent = file.name;
+        sfx.click();
+      } catch (err) {
+        alert("圖片讀取失敗，請選擇其他圖片檔案。");
+      }
+      e.target.value = "";
+    });
+
+    function clearPendingAddImage() {
+      pendingAddImage = "";
+      document.getElementById("add-img-preview").src = "";
+      document.getElementById("add-img-preview-wrap").classList.add("hidden");
+      document.getElementById("btn-clear-add-img").classList.add("hidden");
+      document.getElementById("add-img-name").textContent = "尚未選擇圖片";
+    }
+
+    document.getElementById("btn-clear-add-img").addEventListener("click", () => {
+      sfx.click();
+      clearPendingAddImage();
+    });
+
+    document.getElementById("btn-add-word").addEventListener("click", () => {
+      const termInput = document.getElementById("add-term");
+      const regionInput = document.getElementById("add-region");
+      const status = document.getElementById("add-status");
+
+      const term = termInput.value.trim();
+      const region = regionInput.value.trim();
+
+      if (!term || !region) {
+        sfx.damage();
+        status.style.color = "var(--hp-red)";
+        status.textContent = "✘ 名詞與人體位置皆不可為空！";
+        return;
+      }
+
+      bank.push({ term, region, image: pendingAddImage });
+      if (saveBank()) {
+        sfx.correct();
+        termInput.value = "";
+        regionInput.value = "";
+        clearPendingAddImage();
+        status.style.color = "var(--accent)";
+        status.textContent = `✔ 已新增「${term} (${region})」至題庫！`;
+      } else {
+        bank.pop();
+      }
+    });
+
+    // ==================== Word Bank, Row Image Upload & CSV ====================
+    function renderBankTable() {
+      const keyword = document.getElementById("bank-search").value.trim().toLowerCase();
+      const tbody = document.getElementById("bank-table");
+      const filtered = bank
+        .map((item, idx) => ({ ...item, idx }))
+        .filter(item =>
+          item.term.toLowerCase().includes(keyword) ||
+          item.region.toLowerCase().includes(keyword)
+        );
+
+      tbody.innerHTML = filtered.map((item, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>
+            ${item.image
+              ? `<img class="thumb-img" src="${item.image}" alt="${escapeHtml(item.term)}" />`
+              : `<span style="color:var(--muted); font-size:0.8rem;">無</span>`}
+          </td>
+          <td><strong>${escapeHtml(item.term)}</strong></td>
+          <td>${escapeHtml(item.region)}</td>
+          <td>
+            <div style="display:flex; gap:6px;">
+              <button class="px-btn primary sm" onclick="uploadRowImage(${item.idx})">${item.image ? "換圖" : "上傳圖"}</button>
+              <button class="px-btn red sm" onclick="deleteWord(${item.idx})">刪除</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.uploadRowImage = function (index) {
+      sfx.click();
+      editingRowIdx = index;
+      document.getElementById("row-image-input").click();
+    };
+
+    document.getElementById("row-image-input").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file || editingRowIdx < 0) return;
+      try {
+        const compressed = await compressImageFile(file);
+        const oldImg = bank[editingRowIdx].image;
+        bank[editingRowIdx].image = compressed;
+        if (saveBank()) {
+          sfx.correct();
+          showBankStatus(`✔ 已更新「${bank[editingRowIdx].term}」的圖片！`);
+        } else {
+          bank[editingRowIdx].image = oldImg;
+        }
+      } catch (err) {
+        alert("圖片讀取失敗。");
+      }
+      editingRowIdx = -1;
+      e.target.value = "";
+    });
+
+    window.deleteWord = function (index) {
+      sfx.click();
+      bank.splice(index, 1);
+      saveBank();
+    };
+
+    document.getElementById("bank-search").addEventListener("input", renderBankTable);
+
+    document.getElementById("btn-reset-bank").addEventListener("click", () => {
+      if (confirm("確定要還原為預設 18 個解剖學單字嗎？（已上傳的圖片也會清除）")) {
+        sfx.click();
+        bank = DEFAULT_BANK.map(item => ({ ...item }));
+        saveBank();
+        showBankStatus("✔ 已還原預設題庫。");
+      }
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      sfx.click();
+      const lines = ["Term,Region", ...bank.map(i => `${i.term},${i.region}`)];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "anatomy_region_only.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showBankStatus("✔ 已匯出 anatomy_region_only.csv（與 C++ 版本格式相容）。");
+    });
+
+    document.getElementById("btn-import-csv").addEventListener("click", () => {
+      sfx.click();
+      document.getElementById("csv-file-input").click();
+    });
+
+    document.getElementById("csv-file-input").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = ev.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+        const imported = [];
+        lines.forEach((line, idx) => {
+          if (idx === 0 && line.toLowerCase().includes("term")) return;
+          const parts = line.split(",");
+          if (parts.length >= 2) {
+            const term = parts[0].trim();
+            const region = parts.slice(1).join(",").trim();
+            if (term && region) imported.push({ term, region, image: "" });
+          }
+        });
+        if (imported.length > 0) {
+          bank = imported;
+          saveBank();
+          sfx.correct();
+          showBankStatus(`✔ 成功匯入 ${imported.length} 筆單字！`);
+        } else {
+          sfx.damage();
+          showBankStatus("✘ 無法解析 CSV，請確認格式為 Term,Region。");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    function showBankStatus(msg) {
+      document.getElementById("bank-status").textContent = msg;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    // Initialize UI on load
+    updateCounts();
+    renderBankTable();
+    renderBestScores();
+    renderHistoryTable();
+  </script>
+</body>
+</html>
