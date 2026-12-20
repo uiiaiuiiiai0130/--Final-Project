@@ -1119,7 +1119,7 @@
       <span class="speaker-dots">:::::</span>
     </div>
   </div>
-
+   
   <script>
     const STORAGE_KEY = "anatomy_spelling_bank_v2";
     const HISTORY_KEY = "anatomy_spelling_history_v1";
@@ -1157,6 +1157,17 @@
     let difficultyMultiplier = 1.2;
     let selectedDiffLabel = "普通";
     let sfxEnabled = true;
+     let currentCommentAudio = null;
+
+    // Stop any currently playing comment audio
+    function stopCommentAudio() {
+      if (currentCommentAudio) {
+        currentCommentAudio.pause();
+        currentCommentAudio.currentTime = 0;
+        currentCommentAudio = null;
+      }
+    }
+
 
     let quizPool = [];
     let currentIdx = 0;
@@ -1218,6 +1229,7 @@
       this.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
       this.classList.toggle("muted", !sfxEnabled);
       if (sfxEnabled) sfx.click();
+      else stopCommentAudio();
     });
 
     // ==================== Image Compression (Canvas to Base64) ====================
@@ -1527,6 +1539,7 @@
     // ==================== Core Quiz Logic ====================
     document.getElementById("btn-start-quiz").addEventListener("click", startQuiz);
     document.getElementById("btn-play-again").addEventListener("click", () => {
+      stopCommentAudio();
       sfx.click();
       document.getElementById("quiz-result").classList.add("hidden");
       document.getElementById("quiz-setup").classList.remove("hidden");
@@ -1720,29 +1733,42 @@
       // Assign feedback comment based on theoretical max score percentage tiers
       let comment = "";
       let commentImg = "";
+      let commentAudio = "";
 
       if (scorePct >= 80) {
         comment = "電哭了😭😭😭古希臘掌管解剖學的神，蛋包飯頭五體投地";
-        commentImg = "5.jpg"; // Replace with your image filename or URL
+        commentImg = "5.jpg";
+        commentAudio = "you.mp3"; 
       } else if (scorePct >= 60) {
         comment = "8.4/10，有1.6🫪";
-        commentImg = "4.jpg";
+        commentImg = "clap.gif";
+        commentAudio = "black-cat-clapping.mp3";
       } else if (scorePct >= 40) {
         comment = "痾，67😮";
         commentImg = "3.webp";
+        commentAudio = "67_SQlv2Xv.mp3";
       } else if (scorePct >= 20) {
         comment = "池塘裡有十朵蓮花，我採一朵蓮，你採九朵蓮😢";
-        commentImg = "2.jpeg";
+        commentImg = "huh.gif";
+        commentAudio = "huh-cat.mp3";
       } else {
         comment = "笑死，簡直拉完了，你是怎麼考進來的？包一包算了🥱";
         commentImg = "1.jpg";
+        commentAudio = "hahaha.mp3";
       }
 
-      // Render comment text and optional image
       const commentEl = document.getElementById("res-comment");
       commentEl.innerHTML = commentImg
         ? `<div>${comment}</div><img src="${commentImg}" alt="Comment Image" class="comment-img" />`
         : comment;
+
+      // Play tier-specific comment audio if SFX is enabled
+      stopCommentAudio();
+      if (sfxEnabled && commentAudio) {
+        currentCommentAudio = new Audio(commentAudio);
+        currentCommentAudio.volume = 0.1;
+        currentCommentAudio.play().catch(() => {});
+      }
 
 
       // Save round result to history and update difficulty best score
