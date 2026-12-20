@@ -1108,30 +1108,31 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "anatomy_spelling_bank_v1";
+    const STORAGE_KEY = "anatomy_spelling_bank_v2";
     const HISTORY_KEY = "anatomy_spelling_history_v1";
     const BEST_SCORES_KEY = "anatomy_spelling_best_scores_v1";
 
-    const DEFAULT_BANK = [
-      { term: "Femur", region: "lower limb", image: "" },
-      { term: "Tibia", region: "lower limb", image: "" },
-      { term: "Patella", region: "lower limb", image: "" },
-      { term: "Humerus", region: "upper limb", image: "" },
-      { term: "Radius", region: "upper limb", image: "" },
-      { term: "Clavicle", region: "pectoral girdle", image: "" },
-      { term: "Scapula", region: "pectoral girdle", image: "" },
-      { term: "Sternum", region: "axial skeleton", image: "" },
-      { term: "Vertebra", region: "axial skeleton", image: "" },
-      { term: "Mandible", region: "axial skeleton", image: "" },
-      { term: "Myocardium", region: "thoracic cavity", image: "" },
-      { term: "Diaphragm", region: "thoracic cavity", image: "" },
-      { term: "Trachea", region: "thoracic cavity", image: "" },
-      { term: "Cerebellum", region: "cranial cavity", image: "" },
-      { term: "Hypothalamus", region: "cranial cavity", image: "" },
-      { term: "Pancreas", region: "abdominal cavity", image: "" },
-      { term: "Duodenum", region: "abdominal cavity", image: "" },
-      { term: "Pelvis", region: "pelvic girdle", image: "" }
+       const DEFAULT_BANK = [
+      { term: "Femur", region: "lower limb", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Femur.png?width=400" },
+      { term: "Tibia", region: "lower limb", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Right_tibia_-_close_up_-_anterior_view.png?width=400" },
+      { term: "Patella", region: "lower limb", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Knee_anatomy.jpg?width=400" },
+      { term: "Humerus", region: "upper limb", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Humerus_-_anterior_view.png?width=400" },
+      { term: "Radius", region: "upper limb", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Radius_-_anterior_view.png?width=400" },
+      { term: "Clavicle", region: "pectoral girdle", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Clavicle_-_anterior_view.png?width=400" },
+      { term: "Scapula", region: "pectoral girdle", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Scapula_post.jpg?width=400" },
+      { term: "Sternum", region: "axial skeleton", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Sternum_front.png?width=400" },
+      { term: "Vertebra", region: "axial skeleton", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Vertebra.JPG?width=400" },
+      { term: "Mandible", region: "axial skeleton", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mandible_bone.png?width=400" },
+      { term: "Myocardium", region: "thoracic cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Cardiovascular_system_-_Heart_-_Myocardium_--_Smart-Servier.png?width=400" },
+      { term: "Diaphragm", region: "thoracic cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Thorax-diaphragm.png?width=400" },
+      { term: "Trachea", region: "thoracic cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Blausen_0865_TracheaAnatomy.png?width=400" },
+      { term: "Cerebellum", region: "cranial cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Cerebellum.png?width=400" },
+      { term: "Hypothalamus", region: "cranial cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Hypothalamus_image.png?width=400" },
+      { term: "Pancreas", region: "abdominal cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Blausen_0698_PancreasAnatomy.png?width=400" },
+      { term: "Duodenum", region: "abdominal cavity", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Duodenumanatomy.jpg?width=400" },
+      { term: "Pelvis", region: "pelvic girdle", image: "https://commons.wikimedia.org/wiki/Special:FilePath/Pelvis_diagram.png?width=400" }
     ];
+
 
     let bank = loadBank();
     let historyList = loadHistory();
@@ -1706,13 +1707,13 @@
       // Assign feedback comment based on theoretical max score percentage tiers
       let comment = "";
       if (scorePct >= 80) {
-        comment = "電哭了😭😭😭 解剖學大師，蛋包飯頭五體投地";
+        comment = "電哭了😭😭😭古希臘掌管解剖學的神，蛋包飯頭五體投地";
       } else if (scorePct >= 60) {
-        comment = "唉喔不錯喔🫪";
+        comment = "8.4/10，有1.6🫪";
       } else if (scorePct >= 40) {
-        comment = "其實還行😮";
+        comment = "67😮";
       } else if (scorePct >= 20) {
-        comment = "建議再多看一點書啦😢";
+        comment = "池裡有十朵蓮，我採一朵蓮，你採九朵蓮😢";
       } else {
         comment = "笑死，簡直拉完了，你是怎麼考進來的？包一包算了🥱";
       }
