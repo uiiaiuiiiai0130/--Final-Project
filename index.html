@@ -808,6 +808,19 @@
     }
 
     .hidden { display: none !important; }
+    /* Result comment image styling */
+    .comment-img {
+      display: block;
+      margin: 12px auto 0;
+      max-width: 240px;
+      max-height: 180px;
+      object-fit: contain;
+      border: 3px solid var(--dark-brown);
+      background: #FFFFFF;
+      padding: 4px;
+      box-shadow: 4px 4px 0 rgba(74, 53, 37, 0.25);
+    }
+
   </style>
 </head>
 <body>
@@ -1706,18 +1719,31 @@
 
       // Assign feedback comment based on theoretical max score percentage tiers
       let comment = "";
+      let commentImg = "";
+
       if (scorePct >= 80) {
         comment = "電哭了😭😭😭古希臘掌管解剖學的神，蛋包飯頭五體投地";
+        commentImg = "5.jpg"; // Replace with your image filename or URL
       } else if (scorePct >= 60) {
         comment = "8.4/10，有1.6🫪";
+        commentImg = "4.jpg";
       } else if (scorePct >= 40) {
-        comment = "67😮";
+        comment = "痾，67😮";
+        commentImg = "3.webp";
       } else if (scorePct >= 20) {
-        comment = "池裡有十朵蓮，我採一朵蓮，你採九朵蓮😢";
+        comment = "池塘裡有十朵蓮花，我採一朵蓮，你採九朵蓮😢";
+        commentImg = "2.jpeg";
       } else {
         comment = "笑死，簡直拉完了，你是怎麼考進來的？包一包算了🥱";
+        commentImg = "1.jpg";
       }
-      document.getElementById("res-comment").textContent = comment;
+
+      // Render comment text and optional image
+      const commentEl = document.getElementById("res-comment");
+      commentEl.innerHTML = commentImg
+        ? `<div>${comment}</div><img src="${commentImg}" alt="Comment Image" class="comment-img" />`
+        : comment;
+
 
       // Save round result to history and update difficulty best score
       if (totalAnswered > 0) {
